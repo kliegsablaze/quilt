@@ -10,7 +10,7 @@
   plays as Pad, so a Move without a controller is unchanged. Breath is also a
   modulator kind beside Velocity, MPE, LFO and Envelope.
 - **Touch.** Pad pressure now also changes the note's character, set per
-  instrument by TOUCH on the Instrument page (0 is off, 0.5 is the default):
+  instrument by TOUCH on the Instrument page (0, off, is the default, so existing presets sound as before):
   grit on the bowed strings, overblow on flutes and clarinet, a harder hammer
   or mallet (brighter) on pianos and mallets. It acts only while pressure
   arrives, so a sound with no pressure is the same as before.

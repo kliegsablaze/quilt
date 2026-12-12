@@ -31,7 +31,7 @@ static const param_def_t MODAL_KEYS[] = {
     F("m_noise", "Noise", "Mechanism Noise", 0.38f),
     F("m_damp", "Damp", "Damper", 0.5f),
     F("m_pedal", "Pedal", "Sustain Pedal", 0.0f),
-    F("m_touch", "Touch", "Pressure Hardness", 0.5f),
+    F("m_touch", "Touch", "Pressure Hardness", 0.0f),
 };
 
 static const param_def_t PLUCKED_KEYS[] = {
@@ -50,7 +50,7 @@ static const param_def_t BOWED_KEYS[] = {
     F("b_swell", "Swell", "Swell Time", 0.3f),
     F("b_noise", "Noise", "Bow Noise", 0.2f),
     F("b_bite", "Bite", "Bow Bite", 0.3f),
-    F("b_touch", "Touch", "Pressure Grit", 0.5f),
+    F("b_touch", "Touch", "Pressure Grit", 0.0f),
 };
 
 static const param_def_t BANDED_KEYS[] = {
@@ -68,7 +68,7 @@ static const param_def_t AIR_KEYS[] = {
     E("a_press", "Press", "Pressure Source", PRESS_OPTS, 0.0f),
     F("a_swell", "Swell", "Swell Time", 0.2f),
     F("a_air", "Air", "Breath Noise", 0.26f),
-    F("a_touch", "Touch", "Pressure Overblow", 0.5f),
+    F("a_touch", "Touch", "Pressure Overblow", 0.0f),
 };
 
 static const param_def_t ORGAN_KEYS[] = {

@@ -786,7 +786,7 @@ void modal_render(quilt_t *q, voice_t *v, float *left, float *right, float *boar
     /* TOUCH: pad pressure after the strike hardens the hammer or mallet, heard
      * as the highs lifted, up to 9 dB. Zero pressure, or TOUCH off, leaves
      * the path as it was. */
-    const float touch = slot(q, v->inst, "m_touch", 0.5f);
+    const float touch = slot(q, v->inst, "m_touch", 0.0f);
     m->touch_s += (v->pad - m->touch_s) * (1.0f - expf(-dt / 0.025f));
     const float tilt = touch * m->touch_s * 2.0f;
     const int tilted = tilt > 1e-3f;
