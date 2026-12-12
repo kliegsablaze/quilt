@@ -613,17 +613,11 @@ D.onset = (c, v) => {                          /* tonguing: a 't' before the ton
     if (h > 0) { vline(c, 4, 11 - h, 11); hline(c, 3, 5, 11 - h + 1); }
     waveTone(c, 8, 28, 6, 4, 2, (x) => x);
 };
-D.press = (c, v, s) => {                       /* who controls the breath: your pad, the instrument, both, or a breath controller */
-    const i = Math.round(Number(s.raw)), m = Number.isFinite(i) ? i : ({ Pad: 0, Auto: 1, Blend: 2, Breath: 3 }[s.raw] ?? 0);
+D.press = (c, v, s) => {                       /* who controls the breath: your pad, the instrument, or both */
+    const i = Math.round(Number(s.raw)), m = Number.isFinite(i) ? i : ({ Pad: 0, Auto: 1, Blend: 2 }[s.raw] ?? 0);
     const pad = (x) => { hline(c, x, x + 7, 4); hline(c, x, x + 7, 11); vline(c, x, 4, 11); vline(c, x + 7, 4, 11); c.drawCircle(x + 4, 7, 2, 1); };
     const auto = (x) => { curve(c, x, x + 9, (xx) => 11 - 7 * Math.sin(Math.PI * (xx - x) / 9)); };
-    const wind = () => { for (let i = 0; i < 3; i++) curve(c, 5, 27, (x) => 3 + i * 4 + 1.5 * Math.sin((x - 5) / 3.5 + i)); };
-    if (m === 0) pad(12); else if (m === 1) auto(11); else if (m === 3) wind(); else { pad(5); auto(18); }
-};
-D.touch = (c, v) => {                           /* a press from above sharpens the wave below */
-    vline(c, 16, 0, 3); hline(c, 12, 20, 4);
-    const k = 1 + Math.round(v * 3);
-    curve(c, 3, 28, (x) => 8 - (1 + v * 2.5) * Math.sin((x - 3) * (0.35 + k * 0.1)));
+    if (m === 0) pad(12); else if (m === 1) auto(11); else { pad(5); auto(18); }
 };
 D.air = (c, v, s) => {                         /* breath, drifting through */
     const ph = phase(s.key, 0.8, s.now), n = Math.round(v * 14);
@@ -711,16 +705,16 @@ const lfoWave = (shape, u) => {              /* -1..1 at u cycles, as mod.c draw
 };
 const lfoCurve = (c, shape, x0, x1, mid, amp, cyc, ph) => curve(c, x0, x1, (x) => mid - amp * lfoWave(shape, ((x - x0) / (x1 - x0)) * cyc + (ph || 0)));
 D.mod_kind = (c, v) => {
-    const k = Math.round(v * 4);
+    const k = Math.round(v * 3);
     if (k === 0) {                             /* Velocity: harder and harder strikes */
         for (let i = 0; i < 5; i++) { const x = 6 + i * 5, h = 2 + i * 2; vline(c, x, 11 - h, 11); hline(c, x - 1, x + 1, 11 - h); }
     } else if (k === 1) {                      /* MPE: a fingertip pressing a pad */
         hline(c, 5, 26, 10); hline(c, 5, 26, 11); c.drawCircle(16, 5, 3, 1);
         dotted(c, 7, 12, () => 8, 2); dotted(c, 20, 25, () => 8, 2);
     } else if (k === 2) lfoCurve(c, 0, 4, 27, 6, 4, 2);   /* LFO */
-    else if (k === 3) {                        /* Envelope: up, held, down */
+    else {                                     /* Envelope: up, held, down */
         c.line(4, 10, 10, 2, 1); hline(c, 10, 20, 2); curve(c, 20, 28, (x) => 10 - 8 * Math.exp(-(x - 20) / 2.5)); hline(c, 4, 28, 11);
-    } else for (let i = 0; i < 3; i++) curve(c, 4, 28, (x) => 2 + i * 4 + 1.5 * Math.sin((x - 4) / 3.5 + i));   /* Breath: a stream of air */
+    }
 };
 D.mod_shape = (c, v) => lfoCurve(c, Math.round(v * 6), 4, 27, 6, 4, 2);
 /* RATE: the wave at its speed, and the speed in plain figures. */
@@ -761,31 +755,6 @@ D.mod_depth = (c, v) => {                     /* how far, and which way, from th
     if (d) { const x1 = 16 + d, sg = Math.sign(d); hline(c, 16, x1, 5); hline(c, 16, x1, 7); vline(c, x1, 4, 8); px(c, x1 + sg, 6); }
     dots(c, 4, 28, 11, 3);
 };
-/* The Play page: where the breath arrives, and the layers. */
-D.breath_src = (c, v) => {                     /* a breath stream, and the message that carries it */
-    const k = Math.round(v * 2);
-    if (k === 1) { hline(c, 5, 26, 10); hline(c, 5, 26, 11); c.drawCircle(16, 5, 3, 1); return; }   /* the pad's own touch */
-    for (let i = 0; i < 2; i++) curve(c, 3, 27, (x) => 1 + i * 3 + 1.2 * Math.sin((x - 3) / 3.5 + i));
-    c.text(k === 0 ? "CC2" : "CC11", 7);
-};
-const box = (c, x0, x1) => { hline(c, x0, x1, 2); hline(c, x0, x1, 10); vline(c, x0, 2, 10); vline(c, x1, 2, 10); };
-D.layer = (c, v) => {                          /* one instrument; two split by a line; four taking turns */
-    const k = Math.round(v * 2);
-    if (k === 0) box(c, 9, 22);
-    else if (k === 1) { box(c, 4, 27); vline(c, 16, 2, 10); }
-    else { box(c, 4, 12); box(c, 19, 27); c.line(14, 4, 17, 6, 1); c.line(17, 6, 14, 8, 1); hline(c, 13, 17, 6); }
-};
-D.layer_split = (c, v) => {                    /* a keyboard strip cut at the split note */
-    hline(c, 3, 28, 10); hline(c, 3, 28, 4); vline(c, 3, 4, 10); vline(c, 28, 4, 10);
-    const x = 4 + Math.round(v * 23);
-    vline(c, x, 1, 11); for (let i = 5; i < 28; i += 3) vline(c, i, 4, 7);
-};
-const layerCell = (c, v, s) => {               /* the cell's letter, struck through where it is Off */
-    const t = String(s.param).slice(-1).toUpperCase();
-    c.text(t, 3);
-    if (v === 0) { if (t === "C" || t === "D") c.line(8, 10, 24, 1, 1); else hline(c, 11, 20, 10); }
-};
-D.layer_a = D.layer_b = D.layer_c = D.layer_d = layerCell;
 D.gap = () => {};                              /* a blank cell: nothing to see */
 
 /* ------------------------------------------------------------ routing -- */
@@ -801,13 +770,11 @@ function roleOf(key) {
 }
 /* Every key in Quilt's contract that has a picture, and what each needs. */
 const RANGE = { volume: [-60, 6], v_crowd: [1, 3], o_16: [0, 8], o_513: [0, 8], o_8: [0, 8], o_4: [0, 8], o_223: [0, 8], o_2: [0, 8], o_135: [0, 8], o_113: [0, 8], o_1: [0, 8] };
-const ENUMS = { a_press: 4, b_press: 4, d_press: 4, v_press: 4, type: 38, layer_a: 39, layer_b: 39, layer_c: 39, layer_d: 39 };
+const ENUMS = { a_press: 3, b_press: 3, d_press: 3, v_press: 3, type: 38 };
 /* The Modulation page's enums, by role, as mod.c names them. */
-const OPTS = { modsel: ["1", "2", "3", "4"], mod_kind: ["Velocity", "MPE", "LFO", "Envelope", "Breath"],
-    breath_src: ["CC2", "Touch", "CC11"], layer: ["Off", "Split", "Cycle"],
+const OPTS = { modsel: ["1", "2", "3", "4"], mod_kind: ["Velocity", "MPE", "LFO", "Envelope"],
     mod_shape: ["Sine", "Triangle", "Saw", "Ramp", "Square", "Random", "Drift"], mod_axis: ["Press", "Slide", "Bend"] };
 const BIPOLAR = { mod_rate: 1, mod_depth: 1 };
-const PRESS_NAMES = ["Pad", "Auto", "Blend", "Breath"];
 
 function norm(key, raw) {
     const role = roleOf(key);
@@ -821,7 +788,7 @@ function norm(key, raw) {
     if (BIPOLAR[role]) { const n = Number(raw); return Number.isFinite(n) && String(raw).trim() !== "" ? (n + 1) / 2 : NaN; }
     if (ENUMS[key]) {
         let i = Number(raw);
-        if (!Number.isFinite(i) || String(raw).trim() === "") i = key === "type" ? TYPES.indexOf(String(raw)) : key.startsWith("layer_") ? [key < "layer_c" ? "Main" : "Off", ...TYPES].indexOf(String(raw)) : PRESS_NAMES.indexOf(String(raw));
+        if (!Number.isFinite(i) || String(raw).trim() === "") i = key === "type" ? TYPES.indexOf(String(raw)) : ["Pad", "Auto", "Blend"].indexOf(String(raw));
         return i < 0 ? NaN : i / (ENUMS[key] - 1);
     }
     const n = Number(raw); if (!Number.isFinite(n)) return NaN;
@@ -882,7 +849,6 @@ const GLYPH = {
     5: "111100111001111", 6: "111100111101111", 7: "111001001001001", 8: "111101111101111", 9: "111101111001111",
     "/": "001001010100100", ".": "00001", T: "111010010010010", B: "110101110101110", A: "010101111101101",
     R: "110101110101101", H: "101101111101101", Z: "111001010100111",
-    C: "011100100100011", D: "110101101101110",
 };
 function pen(w, h, k) {
     const w0 = w;

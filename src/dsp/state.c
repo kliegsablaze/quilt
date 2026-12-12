@@ -45,7 +45,6 @@ int quilt_write_state(const quilt_t *q, char *buf, int buf_len) {
         int i = quilt_type_inst(t);
         put(&o, ",\"c_%s\":%.4f", QUILT_INST[i].slug, q->charv[i]);
     }
-    for (int i = 0; i < PL_COUNT; i++) put(&o, ",\"%s\":%.4f", QUILT_PLAY[i].key, q->play[i]);
     for (int m = 0; m < QUILT_MODS; m++)
         for (int p = 0; p < MP_COUNT; p++) {
             char key[32];
@@ -104,12 +103,6 @@ static void apply(quilt_t *q, int *ver, const char *key, int klen, const char *s
     if (!strcmp(k, "trim")) { q->trim = clampf(num, -12.0f, 12.0f); return; }
     int g = quilt_global_index(k);
     if (g >= 0) { q->g[g] = clampf(num, QUILT_GLOBALS[g].min, QUILT_GLOBALS[g].max); return; }
-    const int pl = quilt_play_key(k);
-    if (pl >= 0) {
-        const param_def_t *d = &QUILT_PLAY[pl];
-        q->play[pl] = (float)(int)(clampf(num, d->min, d->max) + 0.5f);
-        return;
-    }
     int m, mp = quilt_mod_key(k, &m);
     if (mp >= 0) {
         const param_def_t *d = &QUILT_MOD_PARAMS[mp];
@@ -141,7 +134,6 @@ void quilt_read_state(quilt_t *q, const char *s) {
     if (!p) return;
     q->trim = 0.0f;   /* a blob carries its own trim, and one from before trims has none */
     quilt_mod_reset(q);   /* and its modulation; one from before the Modulation page has none */
-    for (int i = 0; i < PL_COUNT; i++) q->play[i] = QUILT_PLAY[i].def;   /* and its Play page, likewise */
     p++;
     for (;;) {
         while (*p && *p != '"' && *p != '}') p++;

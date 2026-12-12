@@ -120,16 +120,12 @@ static void build_chain_params(sb_t *b) {
             param_json(b, quilt_shape_param(s, k));
         }
     }
-    for (int i = 0; i < PL_COUNT; i++) {
-        sb_printf(b, ",");
-        param_json(b, &QUILT_PLAY[i]);
-    }
     /* The Modulation page: which modulator, then each modulator's two blank
      * cells and its knobs as "modN_<key>", headed "Mod N <name>". */
     sb_printf(b, ",");
     param_json(b, &QUILT_MOD_SELECT);
     for (int m = 0; m < QUILT_MODS; m++) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             param_def_t d = QUILT_MOD_GAPS[i];
             char key[32];
             snprintf(key, sizeof(key), "mod%d_%s", m + 1, d.key);
@@ -189,7 +185,6 @@ static void build_hierarchy(sb_t *b) {
                       QUILT_SHAPES[s].extra_level, QUILT_SHAPES[s].extra_label);
     sb_printf(b, ",{\"level\":\"fx\",\"label\":\"Effects\"}");
     if (organ_offered()) sb_printf(b, ",{\"level\":\"fx_organ\",\"label\":\"Effects\"}");
-    sb_printf(b, ",{\"level\":\"play\",\"label\":\"Play\"}");
     for (int m = 1; m <= QUILT_MODS; m++) sb_printf(b, ",{\"level\":\"mod%d\",\"label\":\"Modulation\"}", m);
     sb_printf(b, "]}");
 
@@ -247,20 +242,6 @@ static void build_hierarchy(sb_t *b) {
                      "\"Tonewheel Organ\"},\"knobs\":[\"size\",\"dark\",\"delay\",\"drive\"],"
                      "\"params\":[\"size\",\"dark\",\"delay\",\"drive\"]}");
 
-    /* Play: the breath controller's input, then LAYER. SPLIT shows its note
-     * and the two instruments; CYCLE the four. A gate is one comparison. */
-    sb_printf(b, ",\"play\":{\"label\":\"Play\",\"knobs\":[");
-    for (int i = 0; i < PL_COUNT; i++) sb_printf(b, "%s\"%s\"", i ? "," : "", QUILT_PLAY[i].key);
-    sb_printf(b, "],\"params\":[");
-    for (int i = 0; i < PL_COUNT; i++) {
-        sb_printf(b, "%s{\"key\":\"%s\"", i ? "," : "", QUILT_PLAY[i].key);
-        if (i == PL_SPLIT) sb_printf(b, ",\"visible_if\":{\"param\":\"layer\",\"equals\":\"Split\"}");
-        if (i == PL_A || i == PL_B) sb_printf(b, ",\"visible_if\":{\"param\":\"layer\",\"not_equals\":\"Off\"}");
-        if (i == PL_C || i == PL_D) sb_printf(b, ",\"visible_if\":{\"param\":\"layer\",\"equals\":\"Cycle\"}");
-        sb_printf(b, "}");
-    }
-    sb_printf(b, "]}");
-
     /* Modulation, one level per modulator, shown while MOD names it. Each
      * KIND shows its own two knobs and hides the rest; Velocity has none, so
      * two blank cells hold the destinations on the bottom row. Every KIND
@@ -268,7 +249,6 @@ static void build_hierarchy(sb_t *b) {
     static const struct { const char *key, *kind; } SHOWN[] = {
         { "shape", "LFO" }, { "rate", "LFO" }, { "rise", "Envelope" }, { "fall", "Envelope" },
         { "axis", "MPE" }, { "lag", "MPE" }, { "gap1", "Velocity" }, { "gap2", "Velocity" },
-        { "gap3", "Breath" }, { "gap4", "Breath" },
     };
     for (int m = 1; m <= QUILT_MODS; m++) {
         char keys[16][24];

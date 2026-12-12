@@ -38,10 +38,9 @@ const param_def_t QUILT_MOD_SELECT = E("mod", "Mod", "Modulator", SELECT_OPTS, 0
  * so the destinations stay on the bottom row (the host closes up a hidden
  * cell). Its one option is a space, which the host draws as no label. */
 static const char *const GAP_OPTS[] = { " " };
-const param_def_t QUILT_MOD_GAPS[4] = { E("gap1", " ", " ", GAP_OPTS, 0.0f), E("gap2", " ", " ", GAP_OPTS, 0.0f),
-                                        E("gap3", " ", " ", GAP_OPTS, 0.0f), E("gap4", " ", " ", GAP_OPTS, 0.0f) };
+const param_def_t QUILT_MOD_GAPS[2] = { E("gap1", " ", " ", GAP_OPTS, 0.0f), E("gap2", " ", " ", GAP_OPTS, 0.0f) };
 
-static const char *const KIND_OPTS[] = { "Velocity", "MPE", "LFO", "Envelope", "Breath" };
+static const char *const KIND_OPTS[] = { "Velocity", "MPE", "LFO", "Envelope" };
 static const char *const SHAPE_OPTS[] = { "Sine", "Triangle", "Saw", "Ramp", "Square", "Random", "Drift" };
 static const char *const AXIS_OPTS[] = { "Press", "Slide", "Bend" };
 
@@ -83,35 +82,6 @@ static const param_def_t CHAR_DEF = F("char", "Char", "Character", 0.5f);
 
 int quilt_aim_count(void) { return NAIMS; }
 const char *quilt_aim_name(int i) { return i >= 0 && i < NAIMS ? AIMS[i] : ""; }
-
-/* The Play page: where the breath arrives, and the layers. The four layer
- * cells name an instrument by TYPE's list: A and B lead with "Main" (the
- * TYPE itself), C and D with "Off". Filled once by quilt_play_init. */
-static const char *const BREATH_OPTS[] = { "CC2", "Touch", "CC11" };
-static const char *const LAYER_OPTS[] = { "Off", "Split", "Cycle" };
-static const char *LAYER_MAIN[QUILT_NTYPES + 1], *LAYER_OFF[QUILT_NTYPES + 1];
-#define LAYER_E(k, c, n, opts) { k, c, n, PK_ENUM, 0.0f, (float)QUILT_NTYPES, 0.0f, NULL, opts, QUILT_NTYPES + 1 }
-const param_def_t QUILT_PLAY[PL_COUNT] = {
-    [PL_BREATH_SRC] = E("breath_src", "Input", "Breath Input", BREATH_OPTS, 0.0f),
-    [PL_LAYER] = E("layer", "Layer", "Layer", LAYER_OPTS, 0.0f),
-    [PL_SPLIT] = { "layer_split", "Split", "Split Note", PK_INT, 0.0f, 127.0f, 60.0f, NULL, NULL, 0 },
-    [PL_A] = LAYER_E("layer_a", "A", "Layer A", LAYER_MAIN),
-    [PL_B] = LAYER_E("layer_b", "B", "Layer B", LAYER_MAIN),
-    [PL_C] = LAYER_E("layer_c", "C", "Layer C", LAYER_OFF),
-    [PL_D] = LAYER_E("layer_d", "D", "Layer D", LAYER_OFF),
-};
-
-void quilt_play_init(void) {
-    LAYER_MAIN[0] = "Main";
-    LAYER_OFF[0] = "Off";
-    for (int t = 0; t < QUILT_NTYPES; t++) LAYER_MAIN[t + 1] = LAYER_OFF[t + 1] = QUILT_TYPE_NAMES[t];
-}
-
-int quilt_play_key(const char *key) {
-    for (int i = 0; i < PL_COUNT; i++)
-        if (!strcmp(key, QUILT_PLAY[i].key)) return i;
-    return -1;
-}
 
 int quilt_mod_key(const char *key, int *mod_out) {
     if (strncmp(key, "mod", 3) || key[3] < '1' || key[3] > '0' + QUILT_MODS || key[4] != '_') return -1;
@@ -308,7 +278,6 @@ void mod_block(quilt_t *q, int frames) {
                               r->e[MP_LAG], dt);
             r->out = r->mpe;
             break;
-        case MK_BREATH: r->out = q->breath; break;
         default: r->out = q->lead_vel; break;
         }
     }
@@ -327,7 +296,6 @@ static void voice_sources(const quilt_t *q, voice_t *v, int frames, float *src) 
             vm->mpe[m] = lag_step(vm->mpe[m], mpe_raw((int)e[MP_AXIS], v->press, vm->slide, vm->bend), e[MP_LAG], dt);
             src[m] = vm->mpe[m];
             break;
-        case MK_BREATH: src[m] = q->breath; break;
         default: src[m] = v->vel; break;
         }
     }
@@ -365,7 +333,6 @@ int mod_note(quilt_t *q, int note, int vel, mod_ctx_t *c, voice_mod_t *vm) {
         case MK_LFO: src[m] = q->run[m].lfo; break;
         case MK_ENV: vm->env[m] = seconds(e[MP_RISE]) < 0.003f ? 1.0f : 0.0f; src[m] = vm->env[m]; break;
         case MK_MPE: vm->mpe[m] = mpe_raw((int)e[MP_AXIS], 0.0f, vm->slide, vm->bend); src[m] = vm->mpe[m]; break;
-        case MK_BREATH: src[m] = q->breath; break;
         default: src[m] = q->lead_vel; break;
         }
     }

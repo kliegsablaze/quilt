@@ -84,38 +84,13 @@ static int quietest(const quilt_t *q, int except_note) {
 
 static void note_on(quilt_t *q, int note, int vel, const voice_mod_t *vm, const mod_ctx_t *c);
 
-/* Layer cell A..D (0..3): the instrument it names, `main` for "Main", or -1
- * where it is Off. */
-static int layer_cell(const quilt_t *q, int cell, int main) {
-    const int o = (int)q->play[PL_A + cell];
-    return o == 0 ? (cell < 2 ? main : -1) : quilt_type_inst(o - 1);
-}
-
-int quilt_layer_inst(const quilt_t *q, int cell) { return layer_cell(q, cell, q->type); }
-
-/* LAYER: which instrument this note plays. SPLIT puts A below the split note
- * and B from it up; CYCLE gives each new note the next of A..D that is not
- * Off. The voices are the same pool, so the budget is unchanged. */
-static int layer_pick(quilt_t *q, int note, int main) {
-    const int mode = (int)q->play[PL_LAYER];
-    if (mode == LY_SPLIT) return layer_cell(q, note < (int)q->play[PL_SPLIT] ? 0 : 1, main);
-    if (mode != LY_CYCLE) return main;
-    for (int k = 0; k < 4; k++) {
-        const int cell = (q->layer_next + k) & 3, inst = layer_cell(q, cell, main);
-        if (inst < 0) continue;
-        q->layer_next = (cell + 1) & 3;
-        return inst;
-    }
-    return main;
-}
-
 /* A note starts with its own modulation laid over the knobs, and on the
  * instrument TYPE's modulation chose for it (mod.c). */
 void quilt_note_on(quilt_t *q, int note, int vel) {
     mod_ctx_t c;
     voice_mod_t vm;
     const int base = q->type;
-    const int inst = layer_pick(q, note, mod_note(q, note, vel, &c, &vm));
+    const int inst = mod_note(q, note, vel, &c, &vm);
     if (!q->key_down[note & 127]) { q->key_down[note & 127] = 1; q->held_keys++; }
     q->type = inst;
     q->type_by_mod = inst != base;
@@ -189,14 +164,9 @@ void quilt_pressure(quilt_t *q, int note, int value) {
     for (int i = 0; i < QUILT_VOICES; i++) {
         voice_t *v = &q->v[i];
         if (!v->active || (note >= 0 ? v->note != note : v->mod.chan != ch)) continue;
-        v->press = v->pad = (float)value / 127.0f;
+        v->press = (float)value / 127.0f;
         v->got_press = 1;
     }
-}
-
-void quilt_breath(quilt_t *q, int value) {
-    q->breath = (float)value / 127.0f;
-    q->breath_seen = 1;
 }
 
 void quilt_all_off(quilt_t *q) {

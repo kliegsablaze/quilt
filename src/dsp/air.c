@@ -281,11 +281,9 @@ void air_render(quilt_t *q, voice_t *v, float *left, float *right, int frames) {
     air_voice_t *a = &v->air;
     const int inst = v->inst;
     const float dt = 1.0f / QUILT_SR;
-    const int press_src = press_source(q, v, (int)slot(q, inst, "a_press", 0.0f));
+    const int press_src = (int)slot(q, inst, "a_press", 0.0f);
     const float air = slot(q, inst, "a_air", 0.26f) * r->noise;
-    /* TOUCH: pad pressure overblows, up to three times the breath noise. */
-    const float air_heard = noise_amount(slot(q, inst, "a_air", 0.26f), 6.0f) * r->noise *
-                            (1.0f + 2.0f * slot(q, inst, "a_touch", 0.0f) * v->pad);
+    const float air_heard = noise_amount(slot(q, inst, "a_air", 0.26f), 6.0f) * r->noise;
     const float soft = q->gs[G_SOFT];
     /* SOFT: a gentler breath, less of it and more of it noise. */
     const float breath_max = r->breath * (1.15f - 0.35f * soft);
