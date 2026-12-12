@@ -175,7 +175,7 @@ void choir_render(quilt_t *q, voice_t *v, float *left, float *right, int frames)
     choir_voice_t *c = &v->choir;
     const int inst = v->inst;
     const float dt = 1.0f / QUILT_SR;
-    const int press_src = (int)slot(q, inst, "v_press", 0.0f);
+    const int press_src = press_source(q, v, (int)slot(q, inst, "v_press", 0.0f));
     const float air = slot(q, inst, "v_air", 0.3f);
     const float soft = q->gs[G_SOFT];
     const float pk = 1.0f - expf(-1.0f / (PRESS_SMOOTH_S * QUILT_SR));

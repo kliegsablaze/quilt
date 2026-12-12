@@ -42,7 +42,7 @@ const charKeys = chainParams.filter((p) => p.key.startsWith("c_")).map((p) => p.
 // The comparison the shadow UI makes (compareConditionValue): an exact
 // string match on the gate's value, for equals and not_equals.
 const kinds = byKey.mod1_kind.options;
-const defaults = { mod: "1", mod1_kind: "LFO", mod2_kind: "Envelope", mod3_kind: "Velocity", mod4_kind: "MPE" };
+const defaults = { layer: "Off", mod: "1", mod1_kind: "LFO", mod2_kind: "Envelope", mod3_kind: "Velocity", mod4_kind: "MPE" };
 const visibleFor = (values) => (cond) => {
     const v = values[cond.param];
     if (v === undefined) return true;
@@ -50,7 +50,7 @@ const visibleFor = (values) => (cond) => {
     if (cond.not_equals !== undefined) return String(v) !== String(cond.not_equals);
     return true;
 };
-const gateKeys = ["type", "mod", "mod1_kind", "mod2_kind", "mod3_kind", "mod4_kind"];
+const gateKeys = ["type", "layer", "mod", "mod1_kind", "mod2_kind", "mod3_kind", "mod4_kind"];
 
 for (const type of types) {
     const visible = visibleFor({ ...defaults, type });
@@ -91,16 +91,16 @@ for (const type of types) {
 
 // DESIGN.md, Modulation: MOD and KIND on top, then the KIND's own two knobs
 // (or two blank cells), and the two destinations with their depths below.
-const own = { LFO: ["shape", "rate"], Envelope: ["rise", "fall"], MPE: ["axis", "lag"], Velocity: null };
+const own = { LFO: ["shape", "rate"], Envelope: ["rise", "fall"], MPE: ["axis", "lag"], Velocity: null, Breath: null };
 for (let m = 1; m <= 4; m++) for (const kind of kinds) {
     const values = { ...defaults, type: types[0], mod: String(m), [`mod${m}_kind`]: kind };
     const pages = planPages({ hierarchy, chainParams, visible: visibleFor(values) }).pages.filter((p) => Array.isArray(p.keys));
     const page = pages.find((p) => /^mod\d$/.test(p.level));
-    const top = (own[kind] || ["gap1", "gap2"]).map((k) => `mod${m}_${k}`);
+    const top = (own[kind] || (kind === "Breath" ? ["gap3", "gap4"] : ["gap1", "gap2"])).map((k) => `mod${m}_${k}`);
     const want = ["mod", `mod${m}_kind`, ...top, `mod${m}_aim1`, `mod${m}_depth1`, `mod${m}_aim2`, `mod${m}_depth2`];
     check(page && page.keys.join() === want.join(), `Mod ${m} ${kind}: cells ${page && page.keys}`);
 }
-check(own && kinds.join() === "Velocity,MPE,LFO,Envelope", `the four kinds, got ${kinds}`);
+check(own && kinds.join() === "Velocity,MPE,LFO,Envelope,Breath", `the five kinds, got ${kinds}`);
 check(byKey.mod.options.join() === "1,2,3,4", "MOD picks one of four");
 
 // The header gives the page name what the slot's title leaves: at least the

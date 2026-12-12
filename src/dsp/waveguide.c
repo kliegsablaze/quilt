@@ -620,7 +620,7 @@ void bowed_render(quilt_t *q, voice_t *v, float *left, float *right, int frames)
     bow_voice_t *b = &v->bow;
     const int inst = v->inst;
     const float dt = 1.0f / QUILT_SR;
-    const int press_src = (int)slot(q, inst, "b_press", 0.0f);   /* Pad, Auto, Blend */
+    const int press_src = press_source(q, v, (int)slot(q, inst, "b_press", 0.0f));   /* Pad, Auto, Blend */
     const float noise_a = noise_amount(slot(q, inst, "b_noise", 0.2f), 7.4f);
     /* SWAY (or the mod wheel) is the vibrato, up to 40 cents, at SPEED; it
      * comes in after the note has spoken. */

@@ -77,7 +77,14 @@ enum {
 /* ---- Modulation: four modulators on their own page (mod.c; DESIGN.md,
  * Modulation). A modulator's knobs, in the order its destinations name them. */
 #define QUILT_MODS 4
-enum { MK_VELOCITY, MK_MPE, MK_LFO, MK_ENV };
+enum { MK_VELOCITY, MK_MPE, MK_LFO, MK_ENV, MK_BREATH };
+/* The Play page: where the breath arrives, and which instruments the chord's
+ * notes take. A and B are an instrument or "Main" (the TYPE); C and D
+ * "Off" or an instrument. */
+enum { PL_BREATH_SRC, PL_LAYER, PL_SPLIT, PL_A, PL_B, PL_C, PL_D, PL_COUNT };
+enum { BR_CC2, BR_TOUCH, BR_CC11 };
+enum { LY_OFF, LY_SPLIT, LY_CYCLE };
+#define PRESS_BREATH 3   /* the Pressure Source option: the breath controller */
 enum {
     MP_KIND, MP_SHAPE, MP_RATE, MP_RISE, MP_FALL, MP_AXIS, MP_LAG,
     MP_AIM1, MP_DEPTH1, MP_AIM2, MP_DEPTH2, MP_COUNT
@@ -174,7 +181,9 @@ static inline float tint(tint_t *t, float x) {
  * let a high clarinet's reed hear the steps. */
 #define PRESS_SMOOTH_S 0.025f
 static inline float press_level(float env, float press_s, float hand, int src) {
-    const float pp = src == 0 ? fmaxf(press_s, 0.25f * env) : 0.5f * (env + press_s);
+    /* Breath (3): the breath alone, no floor under it, so a held note falls
+     * silent as the breath does. */
+    const float pp = src == PRESS_BREATH ? press_s : src == 0 ? fmaxf(press_s, 0.25f * env) : 0.5f * (env + press_s);
     return env + (pp - env) * hand;
 }
 
@@ -348,7 +357,8 @@ typedef struct {
     int active, held, note, inst;
     float fade, fade_step; /* ghosts only */
     float vel;
-    float press;          /* last pad pressure, 0..1 */
+    float press;          /* the pressure the engine follows, 0..1: the pad's, or the breath when PRESS is Breath */
+    float pad;            /* the pad's own last pressure, 0..1 (Touch follows this one) */
     int got_press;
     float hand;           /* how far pad pressure has taken over, 0..1 */
     float peak;           /* largest output in the last block, for stealing */
@@ -436,6 +446,10 @@ typedef struct {
     int pedal;            /* CC64 */
     int pluck_dir;        /* the next pluck's direction: fingers alternate */
     float modwheel;       /* CC1 */
+    float breath;         /* the breath controller, 0..1 (CC2, CC11 or aftertouch) */
+    int breath_seen;      /* a breath reading has arrived: Breath pressure follows it, else the pad */
+    float play[PL_COUNT]; /* the Play page: breath input, and the layers */
+    int layer_next;       /* CYCLE: where the next note starts looking */
     float lfo, motor;
     voice_t v[QUILT_VOICES + QUILT_GHOSTS];
     banks_t banks;
@@ -464,6 +478,17 @@ typedef struct {
     int hierarchy_len, chain_params_len;
 } quilt_t;
 
+/* A sustained engine's pressure source. Breath follows the breath controller
+ * (read each block, so the note moves with it), and until a breath reading
+ * has ever arrived it is the pad, so a keyboard without one plays as before. */
+static inline int press_source(const quilt_t *q, voice_t *v, int src) {
+    if (src != PRESS_BREATH) return src;
+    if (!q->breath_seen) return 0;
+    v->press = q->breath;
+    v->got_press = 1;
+    return PRESS_BREATH;
+}
+
 void quilt_reset_instrument(quilt_t *q, int inst);
 void quilt_apply_preset(quilt_t *q, int preset);
 
@@ -473,6 +498,7 @@ void quilt_read_state(quilt_t *q, const char *json);
 
 void quilt_note_on(quilt_t *q, int note, int vel);  /* voice.c */
 void quilt_note_off(quilt_t *q, int note);
+void quilt_breath(quilt_t *q, int value);                 /* the breath controller */
 void quilt_pressure(quilt_t *q, int note, int value);   /* note < 0: every note */
 void quilt_all_off(quilt_t *q);
 void quilt_render(quilt_t *q, float *left, float *right, int frames);
@@ -483,8 +509,12 @@ int quilt_built(int inst);
 int quilt_modal_in_use(const quilt_t *q);
 
 /* mod.c */
+extern const param_def_t QUILT_PLAY[PL_COUNT];        /* "breath_src", "layer", "layer_split", "layer_a".."layer_d" */
+void quilt_play_init(void);                           /* names the layer options, once, before the contracts */
+int quilt_play_key(const char *key);                  /* PL_ index, or -1 */
+int quilt_layer_inst(const quilt_t *q, int slot);     /* instrument of A..D (0..3), or -1 where Off */
 extern const param_def_t QUILT_MOD_SELECT;            /* "mod" */
-extern const param_def_t QUILT_MOD_GAPS[2];           /* "modN_gap1", "modN_gap2" */
+extern const param_def_t QUILT_MOD_GAPS[4];           /* "modN_gap1".."modN_gap4" */
 extern const param_def_t QUILT_MOD_PARAMS[MP_COUNT];  /* "modN_<key>" */
 int quilt_mod_key(const char *key, int *mod_out);     /* MP_ index, or -1 */
 int quilt_aim_count(void);

@@ -89,6 +89,8 @@ static void *create_instance(const char *module_dir, const char *json_defaults) 
     for (int i = 0; i < G_COUNT; i++) q->g[i] = QUILT_GLOBALS[i].def;
     for (int i = 0; i < QUILT_NINST; i++) quilt_reset_instrument(q, i);
     quilt_mod_init(q);
+    quilt_play_init();
+    for (int i = 0; i < PL_COUNT; i++) q->play[i] = QUILT_PLAY[i].def;
     banks_reset(&q->banks);
     waveguide_bank_reset(&q->symp);
     q->bowbody.inst = -1;
@@ -120,11 +122,17 @@ static void on_midi(void *instance, const uint8_t *msg, int len, int source) {
     q->midi_chan = msg[0] & 0x0F;   /* MPE gives each note its own channel */
     if (st == 0x90 && len >= 3 && msg[2] > 0) quilt_note_on(q, msg[1], msg[2]);
     else if (st == 0x80 || (st == 0x90 && len >= 3)) quilt_note_off(q, msg[1]);
-    else if (st == 0xA0 && len >= 3) quilt_pressure(q, msg[1], msg[2]);   /* the pads */
-    else if (st == 0xD0) quilt_pressure(q, -1, msg[1]);                   /* channel pressure */
-    else if (st == 0xB0 && len >= 3) {
+    else if (st == 0xA0 && len >= 3) {                                    /* the pads */
+        quilt_pressure(q, msg[1], msg[2]);
+        if ((int)q->play[PL_BREATH_SRC] == BR_TOUCH) quilt_breath(q, msg[2]);
+    } else if (st == 0xD0) {                                              /* channel pressure */
+        quilt_pressure(q, -1, msg[1]);
+        if ((int)q->play[PL_BREATH_SRC] == BR_TOUCH) quilt_breath(q, msg[1]);
+    } else if (st == 0xB0 && len >= 3) {
+        const int bsrc = (int)q->play[PL_BREATH_SRC];
         if (msg[1] == 64) q->pedal = msg[2] >= 64;
         else if (msg[1] == 1) q->modwheel = (float)msg[2] / 127.0f;
+        else if (bsrc != BR_TOUCH && msg[1] == (bsrc == BR_CC11 ? 11 : 2)) quilt_breath(q, msg[2]);
         else if (msg[1] == 74) quilt_slide(q, msg[0] & 0x0F, (float)msg[2] / 127.0f);   /* MPE slide */
         else if (msg[1] == 120 || msg[1] == 123) quilt_all_off(q);
     } else if (st == 0xE0 && len >= 3) {
@@ -169,6 +177,11 @@ static void set_param(void *instance, const char *key, const char *val) {
     }
     if (!strcmp(key, "mod")) {
         if (quilt_parse_value(&QUILT_MOD_SELECT, val, &f)) q->mod_sel = (int)f;
+        return;
+    }
+    const int pl = quilt_play_key(key);
+    if (pl >= 0) {
+        if (quilt_parse_value(&QUILT_PLAY[pl], val, &f)) q->play[pl] = f;
         return;
     }
     int m, mp = quilt_mod_key(key, &m);
@@ -216,6 +229,8 @@ static int get_param(void *instance, const char *key, char *buf, int buf_len) {
     if (!strcmp(key, "mod")) return quilt_format_value(&QUILT_MOD_SELECT, (float)q->mod_sel, buf, buf_len);
     if (!strncmp(key, "mod", 3) && strlen(key) == 9 && !strncmp(key + 4, "_gap", 4))
         return quilt_format_value(&QUILT_MOD_GAPS[0], 0.0f, buf, buf_len);
+    const int pl = quilt_play_key(key);
+    if (pl >= 0) return quilt_format_value(&QUILT_PLAY[pl], q->play[pl], buf, buf_len);
     int m, mp = quilt_mod_key(key, &m);
     if (mp >= 0) return quilt_format_value(&QUILT_MOD_PARAMS[mp], q->mod[m][mp], buf, buf_len);
     if (!strncmp(key, "c_", 2)) {

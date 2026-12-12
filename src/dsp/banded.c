@@ -175,7 +175,7 @@ void banded_render(quilt_t *q, voice_t *v, float *left, float *right, int frames
     banded_voice_t *b = &v->band;
     const int inst = v->inst;
     const float charv = q->charv[inst];
-    const int press_src = (int)slot(q, inst, "d_press", 0.0f);
+    const int press_src = press_source(q, v, (int)slot(q, inst, "d_press", 0.0f));
     const float bow = slot(q, inst, "d_bow", 0.4f);
     const float noise_a = noise_amount(slot(q, inst, "d_noise", 0.17f), 7.0f) * (r->ch == DC_WET ? 1.0f - 0.6f * charv : 1.0f);
     const float soft = q->gs[G_SOFT];

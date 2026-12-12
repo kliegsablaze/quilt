@@ -21,7 +21,7 @@
 #define N(a) ((int)(sizeof(a) / sizeof(a[0])))
 
 /* Where a held note's level comes from (DESIGN.md, Playing it with the Move). */
-static const char *const PRESS_OPTS[] = { "Pad", "Auto", "Blend" };
+static const char *const PRESS_OPTS[] = { "Pad", "Auto", "Blend", "Breath" };
 
 static const param_def_t MODAL_KEYS[] = {
     F("m_split", "Split", "Unison Detune", 0.3f),
@@ -327,34 +327,34 @@ static const struct { const char *name, *values; } VOICINGS[] = {
     { "Pizzicato", "char=0.6 p_spot=0.45 p_body=0.7 p_edge=0.3 p_noise=0.4 p_damp=0.3 p_stiff=0.15 "
                    "size=0.6 dark=0.45 delay=0.2 trim=2.2" },
     /* Sul tasto, a light bow, a slow vibrato, in a warm room. */
-    { "Solo Cello", "char=0.6 b_body=0.6 b_edge=0.4 b_press=0 b_swell=0.2 b_noise=0.18 b_bite=0.3 "
+    { "Solo Cello", "char=0.6 b_body=0.6 b_edge=0.4 b_press=3 b_swell=0.2 b_noise=0.18 b_bite=0.3 "
                     "size=0.5 dark=0.5 delay=0.15 speed=0.65 trim=2.3" },
     /* Ordinary bowing, between the fingerboard and the bridge, so the
      * bridge's bright resonances sing (the Iowa recordings). */
-    { "Solo Violin", "char=0.4 b_body=0.6 b_edge=0.45 b_press=0 b_swell=0.3 b_noise=0.18 b_bite=0.25 "
+    { "Solo Violin", "char=0.4 b_body=0.6 b_edge=0.45 b_press=3 b_swell=0.3 b_noise=0.18 b_bite=0.25 "
                      "size=0.55 dark=0.45 delay=0.18 speed=0.68 trim=2.1" },
     /* A section in a hall, the players a little apart. */
     { "String Section", "char=0.5 b_body=0.6 b_edge=0.4 b_press=0 b_swell=0.3 b_noise=0.16 b_bite=0.2 "
                         "size=0.7 dark=0.45 delay=0.25 speed=0.62 trim=3.0" },
     /* A flute in a warm hall, the lip a little over the hole, a player's
      * vibrato: about 4.5 Hz and a dozen cents (the Iowa recordings). */
-    { "Flute", "char=0.3 a_onset=0.3 a_edge=0.45 a_press=0 a_swell=0.2 a_air=0.22 "
+    { "Flute", "char=0.3 a_onset=0.3 a_edge=0.45 a_press=3 a_swell=0.2 a_air=0.22 "
                "size=0.6 dark=0.45 delay=0.2 speed=0.5 trim=2.5" },
     /* Stopped cane pipes, breathy, with their puff. */
-    { "Pan Flute", "char=0.5 a_onset=0.25 a_edge=0.4 a_press=0 a_swell=0.2 a_air=0.2 "
+    { "Pan Flute", "char=0.5 a_onset=0.25 a_edge=0.4 a_press=3 a_swell=0.2 a_air=0.2 "
                    "size=0.65 dark=0.45 delay=0.25 speed=0.55 trim=2.5" },
     /* A clay vessel, nearly a pure tone, a slow vibrato. */
-    { "Ocarina", "char=0.5 a_onset=0.3 a_edge=0.4 a_press=0 a_swell=0.1 a_air=0.24 "
+    { "Ocarina", "char=0.5 a_onset=0.3 a_edge=0.4 a_press=3 a_swell=0.1 a_air=0.24 "
                  "size=0.55 dark=0.45 delay=0.2 speed=0.55 trim=3.6" },
     /* A wooden recorder: steady, sweet, a little chiff. */
-    { "Recorder", "char=0.4 a_onset=0.35 a_edge=0.45 a_press=0 a_swell=0.15 a_air=0.22 "
+    { "Recorder", "char=0.4 a_onset=0.35 a_edge=0.45 a_press=3 a_swell=0.15 a_air=0.22 "
                   "size=0.5 dark=0.5 delay=0.15 speed=0.5 trim=2.6" },
     /* The chalumeau: a soft reed, low breath, and no vibrato, as
      * clarinettists play. */
-    { "Clarinet", "char=0.3 a_onset=0.3 a_edge=0.4 a_press=0 a_swell=0.2 a_air=0.22 "
+    { "Clarinet", "char=0.3 a_onset=0.3 a_edge=0.4 a_press=3 a_swell=0.2 a_air=0.22 "
                   "size=0.55 dark=0.5 delay=0.18 speed=0.55 trim=2.0" },
     /* A small choir on oo in a stone room, breathing together. */
-    { "Choir", "char=0.25 v_crowd=3 v_air=0.3 v_swell=0.4 v_press=0 v_split=0.3 "
+    { "Choir", "char=0.25 v_crowd=3 v_air=0.3 v_swell=0.4 v_press=3 v_split=0.3 "
                "size=0.7 dark=0.45 delay=0.2 speed=0.45 trim=3.3" },
     /* A harmonium in a small room, the céleste half in (Nico). */
     { "Harmonium", "char=0.4 a_onset=0.2 a_edge=0.4 a_press=0 a_swell=0.3 a_air=0.22 "
@@ -363,7 +363,7 @@ static const struct { const char *name, *values; } VOICINGS[] = {
     { "Bowed Vibes", "char=0.5 d_bow=0.4 d_blur=0.15 d_hit=0 d_press=0 d_swell=0.35 d_noise=0.17 "
                      "size=0.65 dark=0.4 delay=0.25 trim=2.3" },
     /* Franklin's glass, a wet finger, a slow swell. */
-    { "Glass Harmonica", "char=0.5 d_bow=0.4 d_blur=0.1 d_hit=0 d_press=0 d_swell=0.3 d_noise=0.15 "
+    { "Glass Harmonica", "char=0.5 d_bow=0.4 d_blur=0.1 d_hit=0 d_press=3 d_swell=0.3 d_noise=0.15 "
                          "size=0.65 dark=0.4 delay=0.25 trim=2.4" },
     /* A bowl struck lightly, then rubbed, its pairs beating slowly. */
     { "Singing Bowl", "char=0.4 d_bow=0.35 d_blur=0.1 d_hit=0.4 d_press=0 d_swell=0.4 d_noise=0.15 "
