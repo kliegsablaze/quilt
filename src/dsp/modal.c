@@ -783,6 +783,13 @@ void modal_render(quilt_t *q, voice_t *v, float *left, float *right, float *boar
      * felt. The board hears the string ringing: cut well below the note,
      * twice, at half its pitch. */
     const float hp = r->kind == MK_STRING && r->pickup == PU_NONE ? expf(-TWO_PI * 0.5f * m->f0 / QUILT_SR) : 0.0f;
+    /* TOUCH: pad pressure after the strike hardens the hammer or mallet, heard
+     * as the highs lifted, up to 9 dB. Zero pressure, or TOUCH off, leaves
+     * the path as it was. */
+    const float touch = slot(q, v->inst, "m_touch", 0.5f);
+    m->touch_s += (v->pad - m->touch_s) * (1.0f - expf(-dt / 0.025f));
+    const float tilt = touch * m->touch_s * 2.0f;
+    const int tilted = tilt > 1e-3f;
     float peak = 0.0f;
     for (int n = 0; n < frames; n++) {
         float y = acc[n][0] + acc[n][1] + acc[n][2] + acc[n][3];
@@ -798,6 +805,10 @@ void modal_render(quilt_t *q, voice_t *v, float *left, float *right, float *boar
             float o = pickup(r->pickup, y * m->pu_norm, gap);
             y = (o - m->pu_prev) * m->pu_comp;
             m->pu_prev = o;
+        }
+        if (tilted) {
+            m->touch_lp += (y - m->touch_lp) * 0.2f;
+            y += tilt * (y - m->touch_lp);
         }
         y *= m->level;
         float knock = 0.0f;

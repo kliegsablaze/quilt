@@ -77,7 +77,25 @@
         "and spins up the",
         "organ's Leslie. A",
         "sustain pedal lifts",
-        "the dampers."
+        "the dampers.",
+        "",
+        "Breath: a MIDI",
+        "breath controller",
+        "(CC2) sets",
+        "how hard the blown",
+        "and bowed ones play.",
+        "Hold it at 0 and a",
+        "held note fades.",
+        "INPUT on the Play",
+        "page picks CC2,",
+        "aftertouch or CC11.",
+        "Touch: pressure on",
+        "a pad also changes",
+        "the note itself:",
+        "bowed gets grit,",
+        "flutes overblow,",
+        "pianos and mallets",
+        "strike brighter."
       ]
     },
     {
@@ -284,7 +302,20 @@
             " The flute organ's",
             " and string",
             " ensemble's",
-            " registers."
+            " registers.",
+            "",
+            "TOUCH: how far pad",
+            "pressure changes the",
+            "note itself. Bow",
+            "grit, overblow, or",
+            "harder hammer. 0",
+            "is off.",
+            "PRESS Breath: the",
+            "blown and bowed take",
+            "their level from a",
+            "breath controller;",
+            "until one is seen",
+            "they use the pad."
           ]
         },
         {
@@ -348,6 +379,32 @@
             " vibraphone or",
             " organ, which have",
             " their own."
+          ]
+        },
+        {
+          "title": "Play",
+          "lines": [
+            "INPUT: the breath",
+            "controller. CC2,",
+            "aftertouch or CC11.",
+            "",
+            "LAYER: Off, Split",
+            "or Cycle. Same 16",
+            "voices either way.",
+            "",
+            "Split: A plays below",
+            "the SPLIT note, B",
+            "from it up.",
+            "",
+            "Cycle: each new note",
+            "takes the next of",
+            "A, B, C, D. Off",
+            "skips a slot. Main",
+            "is the TYPE you",
+            "chose.",
+            "",
+            "Modulation can use",
+            "Breath as a source."
           ]
         },
         {

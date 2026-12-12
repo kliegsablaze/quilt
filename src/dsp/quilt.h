@@ -216,6 +216,7 @@ typedef struct {
     float held_t, roll_t, roll_vel;
     int roll_flip;
     uint32_t rng;
+    float touch_s, touch_lp;   /* TOUCH: smoothed pad pressure, tilt filter */
 } modal_voice_t;
 
 /* One Glass E.Piano voice: two FM pairs, phases in cycles. DESIGN.md, Synthetic. */

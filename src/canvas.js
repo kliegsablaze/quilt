@@ -620,6 +620,11 @@ D.press = (c, v, s) => {                       /* who controls the breath: your 
     const wind = () => { for (let i = 0; i < 3; i++) curve(c, 5, 27, (x) => 3 + i * 4 + 1.5 * Math.sin((x - 5) / 3.5 + i)); };
     if (m === 0) pad(12); else if (m === 1) auto(11); else if (m === 3) wind(); else { pad(5); auto(18); }
 };
+D.touch = (c, v) => {                           /* a press from above sharpens the wave below */
+    vline(c, 16, 0, 3); hline(c, 12, 20, 4);
+    const k = 1 + Math.round(v * 3);
+    curve(c, 3, 28, (x) => 8 - (1 + v * 2.5) * Math.sin((x - 3) * (0.35 + k * 0.1)));
+};
 D.air = (c, v, s) => {                         /* breath, drifting through */
     const ph = phase(s.key, 0.8, s.now), n = Math.round(v * 14);
     waveTone(c, 3, 28, 6, 3, 2, (x) => x);

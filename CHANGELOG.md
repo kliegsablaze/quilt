@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **Breath input.** A MIDI breath controller (CC2; the new Play page's INPUT
+  picks aftertouch or CC11 instead) drives the swell of the blown and bowed
+  instruments: flutes, clarinet, choir, glass harmonica, solo cello and violin.
+  Breath at 0 lets a held note fade. PRESS has a fourth choice, Breath, which
+  is the default for those instruments; until a breath reading is seen it
+  plays as Pad, so a Move without a controller is unchanged. Breath is also a
+  modulator kind beside Velocity, MPE, LFO and Envelope.
+- **Touch.** Pad pressure now also changes the note's character, set per
+  instrument by TOUCH on the Instrument page (0 is off, 0.5 is the default):
+  grit on the bowed strings, overblow on flutes and clarinet, a harder hammer
+  or mallet (brighter) on pianos and mallets. It acts only while pressure
+  arrives, so a sound with no pressure is the same as before.
+- **LAYER.** A new Play page: LAYER Off, Split (A below the SPLIT note, B from
+  it up) or Cycle (each new note takes the next of up to four instruments).
+  The voice budget is the same 16.
+
 ## 1.1.1
 
 - **Tine and Reed Piano touch.** Soft notes are round, nearly a pure tone;
