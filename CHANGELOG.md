@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - **Breath input.** A MIDI breath controller (CC2; the new Play page's INPUT
   picks aftertouch or CC11 instead) drives the swell of the blown and bowed
@@ -10,7 +10,8 @@
   plays as Pad, so a Move without a controller is unchanged. Breath is also a
   modulator kind beside Velocity, MPE, LFO and Envelope.
 - **Touch.** Pad pressure now also changes the note's character, set per
-  instrument by TOUCH on the Instrument page (0, off, is the default, so existing presets sound as before):
+  instrument by TOUCH on the Instrument page. It starts at 0 (off), so
+  existing presets sound as before. Turned up, it gives
   grit on the bowed strings, overblow on flutes and clarinet, a harder hammer
   or mallet (brighter) on pianos and mallets. It acts only while pressure
   arrives, so a sound with no pressure is the same as before.
